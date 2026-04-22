@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Simulador Bitwise — ENADE 2023 Q16</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap');
+
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface2: #22263a;
+    --border: #2e3248;
+    --accent: #4f8ef7;
+    --accent2: #7c3aed;
+    --green: #22c55e;
+    --amber: #f59e0b;
+    --red: #ef4444;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --mono: 'JetBrains Mono', monospace;
+    --sans: 'IBM Plex Sans', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    padding: 2rem 1rem;
+  }
+
+  .container {
+    max-width: 860px;
+    margin: 0 auto;
+  }
+
+  header {
+    margin-bottom: 2rem;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 1.25rem;
+  }
+
+  .badge {
+    display: inline-block;
+    font-size: 11px;
+    font-family: var(--mono);
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    border-radius: 4px;
+    padding: 2px 8px;
+    margin-bottom: 10px;
+    letter-spacing: 0.05em;
+  }
+
+  h1 {
+    font-family: var(--mono);
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 4px;
+  }
+
+  .subtitle {
+    font-size: 13px;
+    color: var(--muted);
+    font-family: var(--mono);
+  }
+
+  .code-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.25rem 1.5rem;
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.8;
+    margin-bottom: 1.5rem;
+    overflow-x: auto;
+  }
+
+  .code-block .kw   { color: #c792ea; }
+  .code-block .fn   { color: #82aaff; }
+  .code-block .num  { color: #f78c6c; }
+  .code-block .cmt  { color: #546e7a; font-style: italic; }
+  .code-block .op   { color: var(--amber); }
+  .code-block .hl   { background: rgba(79,142,247,0.12); border-left: 2px solid var(--accent); padding-left: 8px; margin-left: -8px; display: block; }
+
+  .controls {
+    display: flex;
+    gap: 12px;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    margin-bottom: 1.5rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem 1.25rem;
+  }
+
+  .field { display: flex; flex-direction: column; gap: 6px; }
+
+  .field label {
+    font-size: 11px;
+    font-family: var(--mono);
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .field input {
+    width: 90px;
+    padding: 7px 12px;
+    font-size: 15px;
+    font-family: var(--mono);
+    font-weight: 500;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--bg);
+    color: #fff;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .field input:focus { border-color: var(--accent); }
+
+  .btns { display: flex; gap: 8px; align-items: flex-end; margin-left: auto; }
+
+  button {
+    padding: 8px 20px;
+    font-size: 13px;
+    font-family: var(--mono);
+    font-weight: 500;
+    cursor: pointer;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--text);
+    transition: all 0.15s;
+    letter-spacing: 0.02em;
+  }
+
+  button:hover { background: var(--border); }
+  button:active { transform: scale(0.97); }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  #btn-step {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  #btn-step:hover { background: #3b82f6; }
+
+  .status {
+    font-family: var(--mono);
+    font-size: 12px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    margin-bottom: 1.25rem;
+    border-left: 3px solid var(--muted);
+    background: var(--surface);
+    color: var(--muted);
+    line-height: 1.6;
+  }
+  .status.running { border-color: var(--accent); color: var(--accent); background: rgba(79,142,247,0.07); }
+  .status.done    { border-color: var(--green);  color: var(--green);  background: rgba(34,197,94,0.07); }
+
+  .section-label {
+    font-size: 10px;
+    font-family: var(--mono);
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    margin-bottom: 10px;
+  }
+
+  .vars-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    margin-bottom: 1.5rem;
+  }
+
+  .var-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    transition: all 0.2s;
+  }
+
+  .var-card.highlight {
+    border-color: var(--accent);
+    background: rgba(79,142,247,0.1);
+    box-shadow: 0 0 0 1px rgba(79,142,247,0.3);
+  }
+
+  .var-card.changed {
+    border-color: var(--green);
+    background: rgba(34,197,94,0.08);
+  }
+
+  .var-name {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .var-dec {
+    font-family: var(--mono);
+    font-size: 22px;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  .var-card.highlight .var-dec { color: var(--accent); }
+  .var-card.changed   .var-dec { color: var(--green); }
+
+  .var-bin {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 4px;
+    letter-spacing: 0.1em;
+  }
+
+  .var-card.highlight .var-bin { color: rgba(79,142,247,0.7); }
+  .var-card.changed   .var-bin { color: rgba(34,197,94,0.7); }
+
+  .ops-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.5rem;
+    min-height: 90px;
+  }
+
+  .op-row {
+    display: grid;
+    grid-template-columns: 160px 1fr auto;
+    gap: 12px;
+    align-items: center;
+    padding: 7px 0;
+    border-bottom: 1px solid var(--border);
+    font-family: var(--mono);
+    font-size: 12.5px;
+  }
+
+  .op-row:last-child { border-bottom: none; }
+
+  .op-name { color: var(--amber); }
+  .op-expr { color: var(--muted); }
+  .op-res  { color: var(--text); text-align: right; }
+  .op-res.changed { color: var(--green); font-weight: 700; }
+
+  .placeholder {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+    padding: 1rem 0;
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+    margin-bottom: 1.5rem;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    font-family: var(--mono);
+  }
+
+  th {
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 10px 14px;
+    text-align: left;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+
+  td {
+    padding: 8px 14px;
+    border-bottom: 1px solid var(--border);
+    color: var(--muted);
+  }
+
+  tr:last-child td { border-bottom: none; }
+
+  tr.current td {
+    background: rgba(79,142,247,0.07);
+    color: var(--accent);
+  }
+
+  tr.initial td { color: var(--text); }
+
+  .tag-true  { color: var(--green); }
+  .tag-false { color: var(--red); }
+
+  .result-panel {
+    background: rgba(34,197,94,0.08);
+    border: 1px solid rgba(34,197,94,0.3);
+    border-radius: 10px;
+    padding: 1.25rem 1.5rem;
+    display: none;
+    align-items: center;
+    gap: 2rem;
+    flex-wrap: wrap;
+  }
+
+  .result-panel.show { display: flex; }
+
+  .result-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: rgba(34,197,94,0.7);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 6px;
+  }
+
+  .result-val {
+    font-family: var(--mono);
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--green);
+    letter-spacing: 0.15em;
+  }
+
+  .answer-badge {
+    font-family: var(--mono);
+    font-size: 11px;
+    background: var(--green);
+    color: #000;
+    border-radius: 4px;
+    padding: 3px 10px;
+    font-weight: 700;
+  }
+
+  @media (max-width: 600px) {
+    .vars-grid { grid-template-columns: repeat(3, 1fr); }
+    .op-row { grid-template-columns: 1fr; gap: 2px; }
+    .btns { margin-left: 0; width: 100%; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="badge">ENADE 2023 · Questão 16 · Engenharia de Computação</div>
+    <h1>simulador_bitwise.c</h1>
+    <div class="subtitle">operações bit a bit em C — passo a passo</div>
+  </header>
+
+  <div class="code-block">
+    <span class="kw">int</span> <span class="fn">main</span>() {<br>
+    &nbsp;&nbsp;<span class="kw">int</span> a, b, x, y, z;<br>
+    &nbsp;&nbsp;<span class="fn">scanf</span>(<span style="color:#c3e88d">"%d %d"</span>, &amp;a, &amp;b);<br>
+    &nbsp;&nbsp;x = a; y = b; z = a <span class="op">+</span> b;<br>
+    <span class="hl">&nbsp;&nbsp;<span class="kw">while</span> (a) {</span>
+    <span class="hl">&nbsp;&nbsp;&nbsp;&nbsp;x = x <span class="op">|</span> b;</span>
+    <span class="hl">&nbsp;&nbsp;&nbsp;&nbsp;y = y <span class="op">^</span> a;</span>
+    <span class="hl">&nbsp;&nbsp;&nbsp;&nbsp;z = z <span class="op">&</span> (a<span class="op">+</span>b);</span>
+    <span class="hl">&nbsp;&nbsp;&nbsp;&nbsp;a = a <span class="op">>></span> <span class="num">1</span>;</span>
+    <span class="hl">&nbsp;&nbsp;&nbsp;&nbsp;b = b <span class="op"><<</span> <span class="num">1</span>;</span>
+    <span class="hl">&nbsp;&nbsp;}</span>
+    &nbsp;&nbsp;<span class="fn">printf</span>(<span style="color:#c3e88d">"%d %d %d\n"</span>, x, y, z);<br>
+    }
+  </div>
+
+  <div class="controls">
+    <div class="field">
+      <label>a (entrada)</label>
+      <input type="number" id="inp-a" value="10" min="1" max="255" />
+    </div>
+    <div class="field">
+      <label>b (entrada)</label>
+      <input type="number" id="inp-b" value="1" min="0" max="255" />
+    </div>
+    <div class="btns">
+      <button id="btn-step">▶ próximo passo</button>
+      <button id="btn-reset">↺ reiniciar</button>
+    </div>
+  </div>
+
+  <div id="status" class="status">// pronto — defina os valores de a e b e pressione "próximo passo"</div>
+
+  <div class="section-label">variáveis</div>
+  <div class="vars-grid">
+    <div class="var-card" id="card-a">
+      <div class="var-name">a</div>
+      <div class="var-dec" id="v-a">—</div>
+      <div class="var-bin" id="b-a">——</div>
+    </div>
+    <div class="var-card" id="card-b">
+      <div class="var-name">b</div>
+      <div class="var-dec" id="v-b">—</div>
+      <div class="var-bin" id="b-b">——</div>
+    </div>
+    <div class="var-card" id="card-x">
+      <div class="var-name">x</div>
+      <div class="var-dec" id="v-x">—</div>
+      <div class="var-bin" id="b-x">——</div>
+    </div>
+    <div class="var-card" id="card-y">
+      <div class="var-name">y</div>
+      <div class="var-dec" id="v-y">—</div>
+      <div class="var-bin" id="b-y">——</div>
+    </div>
+    <div class="var-card" id="card-z">
+      <div class="var-name">z</div>
+      <div class="var-dec" id="v-z">—</div>
+      <div class="var-bin" id="b-z">——</div>
+    </div>
+  </div>
+
+  <div class="section-label">operações desta iteração</div>
+  <div class="ops-panel" id="ops-panel">
+    <div class="placeholder">// as operações aparecerão aqui a cada passo</div>
+  </div>
+
+  <div class="section-label">histórico</div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>iter.</th>
+          <th>a (bin)</th>
+          <th>b (bin)</th>
+          <th>x (bin)</th>
+          <th>y (bin)</th>
+          <th>z (bin)</th>
+          <th>while(a)</th>
+        </tr>
+      </thead>
+      <tbody id="hist"></tbody>
+    </table>
+  </div>
+
+  <div class="result-panel" id="result-panel">
+    <div>
+      <div class="result-label">printf output</div>
+      <div class="result-val" id="result-val">— — —</div>
+    </div>
+    <div>
+      <div class="result-label">alternativa correta</div>
+      <div class="answer-badge">E ✓</div>
+    </div>
+  </div>
+
+</div>
+<script>
+function toBin(n) {
+  if (n === undefined || n === null) return '——';
+  if (n === 0) return '0000';
+  let s = (n >>> 0).toString(2);
+  while (s.length < 4) s = '0' + s;
+  return s;
+}
+
+let state = {};
+let phase = 'idle';
+
+function card(id) { return document.getElementById('card-' + id); }
+
+function updateCard(id, val, mode) {
+  const c = card(id);
+  c.className = 'var-card' + (mode ? ' ' + mode : '');
+  document.getElementById('v-' + id).textContent = val === null ? '—' : val;
+  document.getElementById('b-' + id).textContent = val === null ? '——' : toBin(val);
+}
+
+function setStatus(msg, cls) {
+  const el = document.getElementById('status');
+  el.textContent = '// ' + msg;
+  el.className = 'status ' + (cls || '');
+}
+
+function renderOps(ops) {
+  document.getElementById('ops-panel').innerHTML = ops.map(op => `
+    <div class="op-row">
+      <span class="op-name">${op.name}</span>
+      <span class="op-expr">${op.expr}</span>
+      <span class="op-res ${op.changed ? 'changed' : ''}">${op.res}</span>
+    </div>
+  `).join('');
+}
+
+function addRow(iter, a, b, x, y, z, cond, cls) {
+  const tbody = document.getElementById('hist');
+  const tr = document.createElement('tr');
+  tr.id = 'row-' + iter;
+  tr.className = cls || '';
+  tr.innerHTML = `
+    <td>${iter === 0 ? 'inicial' : iter}</td>
+    <td>${toBin(a)}</td>
+    <td>${toBin(b)}</td>
+    <td>${toBin(x)}</td>
+    <td>${toBin(y)}</td>
+    <td>${toBin(z)}</td>
+    <td class="${cond ? 'tag-true' : 'tag-false'}">${cond ? 'VERDADEIRO' : 'FALSO'}</td>
+  `;
+  tbody.appendChild(tr);
+}
+
+function markDone(iter) {
+  const row = document.getElementById('row-' + iter);
+  if (row) row.className = '';
+}
+
+function init() {
+  const a = parseInt(document.getElementById('inp-a').value) || 10;
+  const b = parseInt(document.getElementById('inp-b').value) || 1;
+  state = { a, b, x: a, y: b, z: a + b, iter: 0, done: false };
+  phase = 'running';
+
+  document.getElementById('hist').innerHTML = '';
+  document.getElementById('result-panel').className = 'result-panel';
+  document.getElementById('btn-step').disabled = false;
+
+  updateCard('a', state.a, '');
+  updateCard('b', state.b, '');
+  updateCard('x', state.x, '');
+  updateCard('y', state.y, '');
+  updateCard('z', state.z, '');
+
+  renderOps([
+    { name: 'x = a', expr: `x = ${state.a}`, res: `${toBin(state.x)} = ${state.x}`, changed: false },
+    { name: 'y = b', expr: `y = ${state.b}`, res: `${toBin(state.y)} = ${state.y}`, changed: false },
+    { name: 'z = a + b', expr: `z = ${state.a} + ${state.b} = ${state.z}`, res: `${toBin(state.z)} = ${state.z}`, changed: false },
+  ]);
+
+  addRow(0, state.a, state.b, state.x, state.y, state.z, state.a !== 0, 'initial');
+  setStatus(`inicializado  a=${state.a} (${toBin(state.a)})  b=${state.b} (${toBin(state.b)})  →  while(a) = ${state.a !== 0 ? 'VERDADEIRO' : 'FALSO'}`, 'running');
+}
+
+function step() {
+  if (phase === 'idle') { init(); return; }
+  if (state.done) return;
+
+  if (state.a === 0) {
+    state.done = true;
+    phase = 'done';
+    document.getElementById('btn-step').disabled = true;
+    document.getElementById('result-val').textContent = `${state.x}   ${state.y}   ${state.z}`;
+    document.getElementById('result-panel').className = 'result-panel show';
+    setStatus(`while(a=0) é FALSO — loop encerrado.  printf → ${state.x}  ${state.y}  ${state.z}`, 'done');
+    return;
+  }
+
+  markDone(state.iter);
+  state.iter++;
+
+  const prev = { ...state };
+  const apb  = state.a + state.b;
+  const nx   = state.x | state.b;
+  const ny   = state.y ^ state.a;
+  const nz   = state.z & apb;
+  const na   = state.a >> 1;
+  const nb   = state.b << 1;
+
+  renderOps([
+    { name: 'x = x | b',      expr: `${toBin(prev.x)} | ${toBin(prev.b)}`,  res: `${toBin(nx)} = ${nx}`,  changed: nx !== prev.x },
+    { name: 'y = y ^ a',      expr: `${toBin(prev.y)} ^ ${toBin(prev.a)}`,  res: `${toBin(ny)} = ${ny}`,  changed: ny !== prev.y },
+    { name: `z = z & (a+b=${apb})`, expr: `${toBin(prev.z)} & ${toBin(apb)}`, res: `${toBin(nz)} = ${nz}`, changed: nz !== prev.z },
+    { name: 'a = a >> 1',     expr: `${toBin(prev.a)} >> 1`,                 res: `${toBin(na)} = ${na}`,  changed: true },
+    { name: 'b = b << 1',     expr: `${toBin(prev.b)} << 1`,                 res: `${toBin(nb)} = ${nb}`,  changed: true },
+  ]);
+
+  state.x = nx; state.y = ny; state.z = nz; state.a = na; state.b = nb;
+
+  updateCard('a', state.a, 'highlight');
+  updateCard('b', state.b, '');
+  updateCard('x', state.x, nx !== prev.x ? 'changed' : '');
+  updateCard('y', state.y, ny !== prev.y ? 'changed' : '');
+  updateCard('z', state.z, nz !== prev.z ? 'changed' : '');
+
+  addRow(state.iter, state.a, state.b, state.x, state.y, state.z, state.a !== 0, 'current');
+
+  if (state.a === 0) {
+    setStatus(`iteração ${state.iter} concluída — a=${state.a} → while(a) = FALSO. pressione para encerrar.`, 'running');
+  } else {
+    setStatus(`iteração ${state.iter} concluída — while(a=${state.a}) = VERDADEIRO. pressione para continuar.`, 'running');
+  }
+}
+
+function reset() {
+  phase = 'idle';
+  state = {};
+  document.getElementById('hist').innerHTML = '';
+  document.getElementById('result-panel').className = 'result-panel';
+  document.getElementById('btn-step').disabled = false;
+  document.getElementById('ops-panel').innerHTML = '<div class="placeholder">// as operações aparecerão aqui a cada passo</div>';
+  ['a','b','x','y','z'].forEach(id => updateCard(id, null, ''));
+  setStatus('pronto — defina os valores de a e b e pressione "próximo passo"');
+}
+
+document.getElementById('btn-step').addEventListener('click', step);
+document.getElementById('btn-reset').addEventListener('click', reset);
+</script>
+</body>
+</html>
